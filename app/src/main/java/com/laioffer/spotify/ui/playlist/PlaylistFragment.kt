@@ -38,9 +38,14 @@ class PlaylistFragment : Fragment() {
         }
     }
 
+    // 在 onCreateView 之后执行
+    // 获取导航参数：navArgs.album - 从上一个页面传递过来的专辑信息
+    // 发起数据请求：viewModel.fetchPlaylist(navArgs.album) - 告诉 ViewModel 去获取这个专辑的歌曲列表
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         Log.d("PlaylistFragment", navArgs.album.toString())
         viewModel.fetchPlaylist(navArgs.album)
     }
+    // PlaylistFragment：需要外部参数（album），需要 onViewCreated 来初始化
+    // FavoriteFragment：数据自动加载，不需要 onViewCreated
 }

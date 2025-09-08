@@ -58,6 +58,8 @@ fun PlaylistScreen(
     val playerUiState by playerViewModel.uiState.collectAsState()
     PlaylistScreenContent(playlistUiState = playlistUiState,
         playerUiState = playerUiState,
+        // 这里的两个 tap 不需要像 Favorite 那样写在 Fragment 里的原因是，这里不需要跳转页面
+        // 所以 Fragment 是负责导航的
         onTapFavorite = {
             playlistViewModel.toggleFavorite(it)
             Log.d("PlaylistScreen", "Tap favorite $it")
@@ -134,7 +136,7 @@ private fun Song(song: Song, isPlaying: Boolean, onTapSong: (Song) -> Unit) {
         modifier = Modifier
             .padding(vertical = 8.dp)
             .clickable {
-                onTapSong(song)
+                onTapSong(song) // 点击歌曲的地方
             },
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -221,7 +223,7 @@ private fun Cover(
                     .size(28.dp)
                     .align(Alignment.TopEnd)
                     .clickable {
-                        onTapFavorite(!isFavorite)
+                        onTapFavorite(!isFavorite) // 这是点击收藏的地方
                     },
                 painter = painterResource(
                     id = if (isFavorite) {
