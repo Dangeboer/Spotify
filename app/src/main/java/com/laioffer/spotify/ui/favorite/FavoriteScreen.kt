@@ -23,10 +23,8 @@ import com.laioffer.spotify.datamodel.Album
 
 @Composable
 fun FavoriteScreen(viewModel: FavoriteViewModel, onTap: (Album) -> Unit) {
-    val uiState by viewModel.uiState.collectAsState()
-
-    FavoriteScreenContent(uiState.albums, onTap)
-
+    val uiState by viewModel.uiState.collectAsState() // 这里从 FavoriteViewModel 获取专辑的数据，by的意思就是等于 uiState = viewModel.uiState.collectAsState()
+    FavoriteScreenContent(uiState.albums, onTap) // 这里就传给 FavoriteFragment
 }
 
 
@@ -47,7 +45,7 @@ private fun FavoriteScreenContent(albums: List<Album>, onTap: (Album) -> Unit) {
         items(albums) { album ->
             FavoriteAlbumRow(
                 album = album,
-                onTap = onTap
+                onTap = onTap // 继续往上传，传到 FavoriteScreen
             )
         }
 
@@ -60,7 +58,7 @@ private fun FavoriteAlbumRow(album: Album, onTap: (Album) -> Unit) {
         modifier = Modifier
             .padding(vertical = 12.dp)
             .clickable {
-                onTap(album)
+                onTap(album) // 这是用户真正点击的地方，点了之后往上传，先传到 FavoriteScreenContent
             },
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -92,3 +90,14 @@ private fun FavoriteAlbumRow(album: Album, onTap: (Album) -> Unit) {
         }
     }
 }
+
+// () 圆括号：配置组件的属性和行为
+//  必需参数（如 text、model）
+//  可选参数（如 modifier、color、style）
+//  回调函数参数（如 onTap、onClick）
+// {} 花括号：定义组件的内容和子组件
+//  容器组件的子组件
+//  回调函数的实现代码
+//  列表项的内容
+
+// 就这些组件叫做 Jetpack Compose
