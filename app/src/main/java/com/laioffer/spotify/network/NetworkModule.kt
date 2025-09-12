@@ -12,6 +12,12 @@ import javax.inject.Singleton
 @Module // @Module 表明这个类是一个 Hilt 模块，用于提供依赖项。
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
+    // 10.0.2.2 是Android模拟器中的一个特殊IP地址，它指向运行模拟器的宿主机（也就是你的电脑）。规定死的
+    
+    // 你的电脑 (宿主机)
+    // ├── 后端服务器运行在 localhost:8080
+    // └── Android模拟器
+    //      └── 应用通过 10.0.2.2:8080 访问后端
     private const val BASE_URL = "http://10.0.2.2:8080/"
 
     @Provides // @Provides 表示这是一个提供依赖的函数。

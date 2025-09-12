@@ -37,6 +37,7 @@ class HomeFragment : Fragment() {
         }
     }
 
+    // 在 onCreateView 之后执行
     // 如果 ViewModel 里数据还没加载完，就调用 fetchHomeScreen() 去加载数据
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -44,5 +45,10 @@ class HomeFragment : Fragment() {
             viewModel.fetchHomeScreen()
         }
     }
+    // 情况1：首次进入 HomeFragment
+    // uiState.isLoading = true → 需要加载数据
+    //
+    // 情况2：从其他页面返回 HomeFragment
+    // uiState.isLoading = false → 数据已存在，不需要重新加载
 }
 

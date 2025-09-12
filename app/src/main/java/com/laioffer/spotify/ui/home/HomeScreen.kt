@@ -79,7 +79,7 @@ private fun AlbumSection(section: Section, onTap: (Album) -> Unit) {
 
 @Composable
 private fun AlbumCover(album: Album, onTap: (Album) -> Unit) {
-    Column(modifier = Modifier.clickable { onTap(album) }) {
+    Column(modifier = Modifier.clickable { onTap(album) }) { // 点击Album的地方
         Box(modifier = Modifier.size(160.dp)) {
             AsyncImage(
                 model = album.cover,

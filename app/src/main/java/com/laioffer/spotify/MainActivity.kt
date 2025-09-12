@@ -31,7 +31,6 @@ import com.laioffer.spotify.datamodel.Album
 import com.laioffer.spotify.network.NetworkApi
 import com.laioffer.spotify.player.PlayerBar
 import com.laioffer.spotify.player.PlayerViewModel
-import com.laioffer.spotify.repository.HomeRepository
 import com.laioffer.spotify.ui.theme.SpotifyTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +42,7 @@ import javax.inject.Inject
 // customized extend AppCompatActivity
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() { // 继承自 AppCompatActivity
+    // 依赖注入组件
     @Inject
     lateinit var api: NetworkApi
     @Inject
@@ -62,9 +62,11 @@ class MainActivity : AppCompatActivity() { // 继承自 AppCompatActivity
 
         Log.d(TAG, "We are at onCreate")
 
+        // 界面布局设置
         // 加载 XML 布局，设置主界面的视图
         setContentView(R.layout.activity_main) //xml实现
 
+        // 导航系统
         // 设置了一个底部导航栏，允许用户在不同的界面之间切换，使用 NavController 进行导航
         val navView = findViewById<BottomNavigationView>(R.id.nav_view)
 
@@ -85,6 +87,7 @@ class MainActivity : AppCompatActivity() { // 继承自 AppCompatActivity
             true
         }
 
+        // 播放器集成
         val playerBar = findViewById<ComposeView>(R.id.player_bar)
         playerBar.apply {
             setContent {
@@ -96,6 +99,7 @@ class MainActivity : AppCompatActivity() { // 继承自 AppCompatActivity
             }
         }
 
+        // 网络请求测试
         GlobalScope.launch(Dispatchers.IO) {
 //            val retrofit = NetworkModule.provideRetrofit()
 //            val api = retrofit.create(NetworkApi::class.java)
@@ -104,6 +108,7 @@ class MainActivity : AppCompatActivity() { // 继承自 AppCompatActivity
             Log.d("Network", response.toString())
         }
 
+        // 数据库操作测试
         GlobalScope.launch {
             withContext(Dispatchers.IO) {
                 val album = Album(

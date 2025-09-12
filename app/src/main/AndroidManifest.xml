@@ -29,3 +29,10 @@
     </application>
 
 </manifest>
+
+<!--    这个 AndroidManifest.xml 文件的作用可以概括为：-->
+<!--    声明应用权限（联网、备份等）。-->
+<!--    定义应用组件（Application、Activity 等）。-->
+<!--    指定应用全局属性（图标、名称、主题、网络安全配置）。-->
+<!--    设置应用入口（MainActivity 作为启动界面）。-->
+<!--    告知系统如何处理应用和组件（如 RTL 支持、导出 Activity 等）。-->
