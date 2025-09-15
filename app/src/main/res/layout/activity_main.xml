@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+activity_main.xml
+这是主界面的布局文件，用来定义 UI 结构。它决定了屏幕上各个部分的排列方式，
+比如导航容器、底部播放器栏和底部导航菜单。
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -7,17 +12,36 @@
     android:orientation="vertical"
     tools:context=".MainActivity">
 
+    <!--
+    FrameLayout 占据整个屏幕的主要空间（除去底部导航栏区域）。
+    它内部用来叠放两个东西：
+    1. FragmentContainerView (显示导航切换的 Fragment 页面)
+    2. ComposeView (底部播放器条，悬浮在最下方)
+    -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
+        <!--
+        FragmentContainerView 是 Navigation 组件的宿主。
+        - id="@+id/nav_host_fragment"：在 Activity 里通过这个 id 找到并绑定 NavController。
+        - android:name="androidx.navigation.fragment.NavHostFragment"：指定这是一个 NavHostFragment，用于加载 navigation graph 定义的页面。
+        - app:defaultNavHost="true"：将这个 NavHostFragment 设置为默认的导航宿主，这样系统的返回键会自动交给它处理。
+        -->
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/nav_host_fragment"
             android:name="androidx.navigation.fragment.NavHostFragment"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             app:defaultNavHost="true" />
+
+        <!--
+        ComposeView 用于在 XML 布局里嵌入 Jetpack Compose 组件。
+        - 这里是一个播放器条（比如音乐播放的进度条、控制按钮等）。
+        - android:layout_gravity="bottom"：固定在 FrameLayout 底部，所以它会叠加在 Fragment 内容的最下方。
+        - 在 Kotlin 代码里会通过 setContent { ... } 来定义具体的 Compose UI。
+        -->
         <androidx.compose.ui.platform.ComposeView
             android:id="@+id/player_bar"
             android:layout_width="match_parent"
@@ -26,11 +50,25 @@
 
     </FrameLayout>
 
+    <!--
+    一个分割线，用灰色背景的细横条来区分内容区和底部导航栏。
+    - 纯装饰，不承载交互。
+    -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/gray_60" />
 
+    <!--
+    BottomNavigationView 底部导航栏。
+    - id="@+id/nav_view"：在代码里绑定 NavController，用来控制导航。
+    - app:menu="@menu/bottom_nav_menu"：指定导航菜单资源文件（定义了按钮项，比如 首页 / 搜索 / 我的）。
+    - app:itemIconTint / app:itemTextColor：设置图标和文字颜色选择器。
+    - android:background="@color/black"：底部导航栏背景颜色。
+
+    最终效果：
+    - 用户点击底部导航栏的按钮，NavController 会切换 FragmentContainerView 中的 Fragment 页面。
+    -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/nav_view"
         android:layout_width="match_parent"
@@ -41,4 +79,3 @@
         app:menu="@menu/bottom_nav_menu" />
 
 </LinearLayout>
-

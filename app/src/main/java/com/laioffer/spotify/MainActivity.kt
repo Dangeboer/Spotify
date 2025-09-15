@@ -47,10 +47,9 @@ class MainActivity : AppCompatActivity() { // 继承自 AppCompatActivity
     lateinit var api: NetworkApi
     @Inject
     lateinit var databaseDao: DatabaseDao
-    private val playerViewModel: PlayerViewModel by viewModels()
 
+    private val playerViewModel: PlayerViewModel by viewModels() // 在 MainActivity 里定义全局播放器 ViewModel
     private val TAG = "lifecycle"
-
     private var startTime: Long = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,63 +65,79 @@ class MainActivity : AppCompatActivity() { // 继承自 AppCompatActivity
         // 加载 XML 布局，设置主界面的视图
         setContentView(R.layout.activity_main) //xml实现
 
-        // 导航系统
-        // 设置了一个底部导航栏，允许用户在不同的界面之间切换，使用 NavController 进行导航
+        // 1. BottomNavigationView 定义了底部菜单项（比如 Home、Search、Library）。
         val navView = findViewById<BottomNavigationView>(R.id.nav_view)
 
+        // 2. NavHostFragment 是一个特殊的 Fragment，它里面会动态加载不同的子 Fragment。
+        // supportFragmentManager 是 Activity 内置的 Fragment 管理器（FragmentManager 的兼容版本）。
+        // 如果你用的是 FragmentActivity 或 AppCompatActivity，用 supportFragmentManager；如果是普通 Activity（很少用）就有 fragmentManager。
+        // R 是 Android 自动生成的资源类，里面包含所有 id、layout、string 等资源引用。
+        // R.id.xxx 就是用来唯一标识某个 View 或 Fragment 的 id。
+        // findFragmentById 返回的是 Fragment 类型，要转换一下
         val navHostFragment = supportFragmentManager
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
 
-        // 使用 NavController 来控制不同页面之间的导航。
+        // 3. 使用 NavController 来控制不同页面之间的导航。
+        // 通过 navController.setGraph() 绑定一个导航图（nav_graph.xml），这个图定义了有哪些页面（destination）、页面之间的跳转关系（action），相当于“路由表”。
         // 当底部菜单项被点击时，NavigationUI.onNavDestinationSelected(it, navController) 会处理导航到目标页面。
         val navController = navHostFragment.navController
         navController.setGraph(R.navigation.nav_graph)
 
+        // 4. NavigationUI.setupWithNavController() 会自动把菜单项和导航图里的页面绑定起来：
+        // 点击某个菜单项 → 触发 NavController → 加载对应 Fragment。
         NavigationUI.setupWithNavController(navView, navController)
 
         // https://stackoverflow.com/questions/70703505/navigationui-not-working-correctly-with-bottom-navigation-view-implementation
-        navView.setOnItemSelectedListener{
-            NavigationUI.onNavDestinationSelected(it, navController)
+        // 5. 自定义点击逻辑避免堆栈问题
+        navView.setOnItemSelectedListener {  // 给 BottomNavigationView 设置点击监听器。
+            NavigationUI.onNavDestinationSelected(it, navController) // 把点击的菜单项映射到 NavController 的导航操作。会执行NavController.navigate(homeFragment) 或者 NavController.navigate(favoriteFragment)，推入栈
             navController.popBackStack(it.itemId, inclusive = false)
             true
         }
+        // it.itemId → 目标 Fragment 的 id（你点击的 BottomNavigationView 菜单项对应的 Fragment）
+        // inclusive = false → 弹出 目标 Fragment 之前的 Fragment，保留目标 Fragment 本身
+        // 效果：如果你重复点击“首页”，不会在返回栈里再生成一个新的 homeFragment，而是直接复用原来的。
+        // 就是比如点了五次首页，栈里现在是12345，用了这个popBackStack之后，会把1234全弹走，只留下5
 
-        // 播放器集成
+        // 全局播放器集成：在 MainActivity 中创建全局播放器
+        // 这样确保播放器在整个应用生命周期内保持活跃
         val playerBar = findViewById<ComposeView>(R.id.player_bar)
         playerBar.apply {
-            setContent {
+            setContent { // setContent { ... } 就是 往这个 ComposeView 里面放 Compose 界面，虽然 MainActivity 的布局是传统 XML，但这一块 player_bar 区域会用 Compose 渲染
                 MaterialTheme(colors = darkColors()) {
+                    // 将全局 PlayerViewModel 传递给播放器组件
+                    // 所有子 Fragment 都可以通过 activityViewModels() 访问同一个实例
                     PlayerBar(
-                        playerViewModel
+                        playerViewModel // 传进去的 playerViewModel 是在 MainActivity 中持有的全局播放器 ViewModel。
                     )
                 }
             }
         }
 
-        // 网络请求测试
-        GlobalScope.launch(Dispatchers.IO) {
-//            val retrofit = NetworkModule.provideRetrofit()
-//            val api = retrofit.create(NetworkApi::class.java)
-
-            val response = api.getHomeFeed().execute().body()
-            Log.d("Network", response.toString())
-        }
-
-        // 数据库操作测试
-        GlobalScope.launch {
-            withContext(Dispatchers.IO) {
-                val album = Album(
-                    id = 1,
-                    name =  "Hexagonal",
-                    year = "2008",
-                    cover = "https://upload.wikimedia.org/wikipedia/en/6/6d/Leessang-Hexagonal_%28cover%29.jpg",
-                    artists = "Lesssang",
-                    description = "Leessang (Korean: 리쌍) was a South Korean hip hop duo, composed of Kang Hee-gun (Gary or Garie) and Gil Seong-joon (Gil)"
-                )
-                databaseDao.favoriteAlbum(album)
-            }
-        }
-
+        // 测试代码
+//        // 网络请求测试
+//        GlobalScope.launch(Dispatchers.IO) {
+////            val retrofit = NetworkModule.provideRetrofit()
+////            val api = retrofit.create(NetworkApi::class.java)
+//
+//            val response = api.getHomeFeed().execute().body()
+//            Log.d("Network", response.toString())
+//        }
+//
+//        // 数据库操作测试
+//        GlobalScope.launch {
+//            withContext(Dispatchers.IO) {
+//                val album = Album(
+//                    id = 1,
+//                    name =  "Hexagonal",
+//                    year = "2008",
+//                    cover = "https://upload.wikimedia.org/wikipedia/en/6/6d/Leessang-Hexagonal_%28cover%29.jpg",
+//                    artists = "Lesssang",
+//                    description = "Leessang (Korean: 리쌍) was a South Korean hip hop duo, composed of Kang Hee-gun (Gary or Garie) and Gil Seong-joon (Gil)"
+//                )
+//                databaseDao.favoriteAlbum(album)
+//            }
+//        }
     }
 
     override fun onStart() {
@@ -159,6 +174,7 @@ class MainActivity : AppCompatActivity() { // 继承自 AppCompatActivity
     }
 }
 
+// 下面所有都只是练习用，可以删掉
 @Composable
 fun ArtistCardBox() {
     Box {
@@ -185,10 +201,11 @@ fun ArtistCardRow() {
 
 @Composable
 private fun Greeting(name: String) {
-    Column(modifier = Modifier
-        .fillMaxWidth()
-        .padding(16.dp)
-        .background(Color.Red)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+            .background(Color.Red)
     ) {
         Text(text = "Hello,")
         Text(text = name)
@@ -261,8 +278,8 @@ private fun HelloContent(name: String, onNameChange: (String) -> Unit) { // UI
 
 @Composable
 private fun AlbumCover() {
-    Column  {
-        Box (modifier = Modifier.size(160.dp)) {
+    Column {
+        Box(modifier = Modifier.size(160.dp)) {
             AsyncImage(
                 model = "https://upload.wikimedia.org/wikipedia/en/d/d1/Stillfantasy.jpg",
                 contentDescription = null,
@@ -272,7 +289,9 @@ private fun AlbumCover() {
             Text(
                 text = "Still Fantacy",
                 color = Color.White,
-                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp).align(Alignment.BottomStart)
+                modifier = Modifier
+                    .padding(start = 4.dp, bottom = 8.dp)
+                    .align(Alignment.BottomStart)
             )
         }
         Text(

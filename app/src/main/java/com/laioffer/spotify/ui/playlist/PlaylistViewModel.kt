@@ -26,6 +26,7 @@ class PlaylistViewModel @Inject constructor(
     )
     val uiState: StateFlow<PlaylistUiState> = _uiState.asStateFlow()
 
+    // PlaylistFragment 在 onViewCreated 中调用，用来获取歌曲列表
     fun fetchPlaylist(album: Album) {
         // _uiState.value = _uiState.value.copy(album = album)
 
@@ -36,6 +37,7 @@ class PlaylistViewModel @Inject constructor(
                 playlist = playlist.songs)
             Log.d("PlaylistViewModel", _uiState.value.toString())
         }
+
         viewModelScope.launch {
             favoriteAlbumRepository.isFavoriteAlbum(album.id).collect{
                 _uiState.value = _uiState.value.copy(
@@ -45,6 +47,7 @@ class PlaylistViewModel @Inject constructor(
         }
     }
 
+    // PlaylistScreen 中调用，用来收藏/取消收藏专辑
     fun toggleFavorite(isFavorite: Boolean) {
         val album = _uiState.value.album
         viewModelScope.launch {

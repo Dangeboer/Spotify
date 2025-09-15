@@ -21,7 +21,7 @@ class HomeFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         // Inflate the layout for this fragment
         return ComposeView(requireContext()).apply {
             setContent {
@@ -41,7 +41,7 @@ class HomeFragment : Fragment() {
     // 如果 ViewModel 里数据还没加载完，就调用 fetchHomeScreen() 去加载数据
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        if (viewModel.uiState.value.isLoading) {
+        if (viewModel.uiState.value.isLoading) { // isLoading 为 true 就说明是初始状态
             viewModel.fetchHomeScreen()
         }
     }

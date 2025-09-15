@@ -56,7 +56,8 @@ fun PlaylistScreen(
 ) {
     val playlistUiState by playlistViewModel.uiState.collectAsState()
     val playerUiState by playerViewModel.uiState.collectAsState()
-    PlaylistScreenContent(playlistUiState = playlistUiState,
+    PlaylistScreenContent(
+        playlistUiState = playlistUiState,
         playerUiState = playerUiState,
         // 这里的两个 tap 不需要像 Favorite 那样写在 Fragment 里的原因是，这里不需要跳转页面
         // 所以 Fragment 是负责导航的
@@ -83,7 +84,6 @@ private fun PlaylistScreenContent(
         modifier = Modifier.padding(16.dp)
     ) {
 
-
         Cover(
             album = playlistUiState.album,
             isFavorite = playlistUiState.isFavorite,
@@ -91,9 +91,7 @@ private fun PlaylistScreenContent(
             onTapFavorite = onTapFavorite,
         )
 
-
         PlaylistHeader(album = playlistUiState.album)
-
 
         PlaylistContent(
             playlist = playlistUiState.playlist,
@@ -120,13 +118,10 @@ private fun PlaylistContent(
             )
         }
 
-
         item {
             Spacer(modifier = Modifier.height(40.dp))
         }
     }
-
-
 }
 
 
@@ -141,6 +136,7 @@ private fun Song(song: Song, isPlaying: Boolean, onTapSong: (Song) -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1.0f)) {
+            // 1. 歌名
             Text(
                 text = song.name,
                 style = MaterialTheme.typography.body2,
@@ -151,13 +147,14 @@ private fun Song(song: Song, isPlaying: Boolean, onTapSong: (Song) -> Unit) {
                 },
             )
 
-
+            // 2. 歌词
             Text(
                 text = song.lyric,
                 style = MaterialTheme.typography.caption,
                 color = Color.Gray,
             )
         }
+        // 3. 时长
         Text(
             text = song.length,
             modifier = Modifier.padding(start = 8.dp),
@@ -171,6 +168,7 @@ private fun Song(song: Song, isPlaying: Boolean, onTapSong: (Song) -> Unit) {
 @Composable
 private fun PlaylistHeader(album: Album) {
     Column {
+        // 1. 专辑名
         Text(
             text = album.name,
             style = MaterialTheme.typography.h5.copy(fontWeight = FontWeight.Bold),
@@ -178,15 +176,13 @@ private fun PlaylistHeader(album: Album) {
             color = Color.White
         )
 
-
+        // 2. 歌手，年份
         Text(
             text = stringResource(id = R.string.album_info, album.artists, album.year),
             style = MaterialTheme.typography.body2,
             color = Color.LightGray,
         )
     }
-
-
 }
 
 
@@ -213,11 +209,11 @@ private fun Cover(
         rotation = rotationValue
     }
 
-
     Column(modifier = Modifier.fillMaxWidth()) {
         Box(
             modifier = Modifier.fillMaxWidth()
         ) {
+            // 1. 收藏按钮
             Icon(
                 modifier = Modifier
                     .size(28.dp)
@@ -240,7 +236,6 @@ private fun Cover(
                 contentDescription = ""
             )
 
-
             Box(
                 modifier = Modifier
                     .fillMaxWidth(0.6f)
@@ -255,7 +250,7 @@ private fun Cover(
                     contentDescription = null
                 )
 
-
+                // 2. 专辑封面
                 AsyncImage(
                     model = album.cover,
                     contentDescription = null,
@@ -270,18 +265,14 @@ private fun Cover(
                     contentScale = ContentScale.FillBounds
                 )
             }
-
         }
 
-
+        // 3. 专辑描述
         Text(
             text = album.description,
             modifier = Modifier.padding(top = 4.dp),
             style = MaterialTheme.typography.caption,
             color = Color.Gray,
         )
-
-
     }
-
 }

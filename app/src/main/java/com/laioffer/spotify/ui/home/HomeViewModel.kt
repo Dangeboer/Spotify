@@ -14,12 +14,16 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(private val repository: HomeRepository): ViewModel() {
+    // 是这里把 isLoading 设置为 true 了，所以HomeFragment在初始化的时候才能成功调用到viewModel.fetchHomeScreen()
+    // 因为HomeFragment是直接注入了这个HomeViewModel的
     private val _uiState = MutableStateFlow(HomeUiState(feed = emptyList(), isLoading = true))
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
+    // HomeFragment 调用这个方法来获取首页数据
     fun fetchHomeScreen() {
         viewModelScope.launch {
             val sections = repository.getHomeSections()
+            // 这里调用一次获取到信息后，就将isLoading设置为false，往后就可以直接加载了
             _uiState.value = HomeUiState(feed = sections, isLoading = false)
             Log.d("HomeViewModel", _uiState.value.toString())
         }

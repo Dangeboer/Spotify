@@ -19,7 +19,10 @@ import dagger.hilt.android.AndroidEntryPoint
 class PlaylistFragment : Fragment() {
     private val navArgs by navArgs<PlaylistFragmentArgs>()
     private val viewModel: PlaylistViewModel by viewModels() // 专门管理播放列表，获取专辑的歌曲数据
-    private val playerViewModel: PlayerViewModel by activityViewModels() // 负责控制播放器，这里用 activityViewModels() 让 PlayerViewModel 在多个 Fragment 之间共享
+
+    // 全局播放器共享：使用 activityViewModels() 获取与 MainActivity 相同的 PlayerViewModel 实例
+    // 这样确保播放状态在整个 Activity 范围内保持一致，实现真正的全局播放
+    private val playerViewModel: PlayerViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,

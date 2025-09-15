@@ -12,7 +12,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import dagger.hilt.android.AndroidEntryPoint
 
-@AndroidEntryPoint // Hilt 的注解，表示这个 Fragment 里可以注入依赖（比如拿到用 Hilt 管理的 ViewModel）。
+@AndroidEntryPoint // Hilt 的注解，表示这个 Fragment 里可以注入依赖（拿到用 Hilt 管理的 ViewModel）。
 class FavoriteFragment : Fragment() { // Kotlin 的类定义，: 表示继承自 Fragment。
     private val viewModel: FavoriteViewModel by viewModels()
 

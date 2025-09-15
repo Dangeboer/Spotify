@@ -10,6 +10,7 @@ import javax.inject.Inject
 // Model layer for MVVM
 class HomeRepository @Inject constructor(private val networkApi: NetworkApi) {
 
+    // suspend：挂起函数
     suspend fun getHomeSections(): List<Section> = withContext(Dispatchers.IO) {
         delay(3000)
         networkApi.getHomeFeed().execute().body() ?: listOf()

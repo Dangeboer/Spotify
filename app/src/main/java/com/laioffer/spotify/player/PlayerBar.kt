@@ -18,14 +18,21 @@ import coil.compose.AsyncImage
 import com.laioffer.spotify.R
 import com.laioffer.spotify.ui.theme.TransparentBlack
 
+// 全局播放器组件：固定在 MainActivity 底部，显示当前播放状态
+
+// 这是播放器的入口 UI。
 @Composable
 fun PlayerBar(viewModel: PlayerViewModel) {
+    // 订阅播放器状态：当状态变化时自动重新渲染
     val uiState by viewModel.uiState.collectAsState()
+    // 控制播放器显示：只有当有歌曲加载时才显示播放器
     val isVisible = uiState.album != null && uiState.song != null
 
+    // 使用动画显示/隐藏播放器，提供流畅的用户体验
     AnimatedVisibility(isVisible) {
         PlayerBarContent(uiState = uiState,
             togglePlay = {
+                // 播放/暂停切换：调用全局播放器控制方法
                 if (uiState.isPlaying) {
                     viewModel.pause()
                 } else {
@@ -33,6 +40,7 @@ fun PlayerBar(viewModel: PlayerViewModel) {
                 }
             },
             seekTo = {
+                // 进度跳转：用户拖拽进度条时调用
                 viewModel.seekTo(it)
             }
         )
